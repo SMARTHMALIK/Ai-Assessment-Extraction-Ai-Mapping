@@ -1,36 +1,61 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# AI Assessment Extraction & Answer Mapping
 
-## Getting Started
+A web app that automatically extracts questions from an exam paper, locates and highlights student answers on the answer sheet, and grades each response using Google Gemini.
 
-First, run the development server:
+Built as a hiring assignment for VedaAI.
+
+## What it does
+
+1. **Upload** a question paper (PDF or image) and an answer sheet (PDF or image)
+2. **Extract** — Gemini reads the question paper and returns every question with marks
+3. **Map** — Gemini locates each answer on the answer sheet and returns bounding box coordinates
+4. **Grade** — Gemini scores each answer and gives concise feedback
+5. **View** — Results page shows the graded question list alongside the answer sheet with green highlights for each selected answer
+
+## Tech stack
+
+- **Next.js 14** (App Router, TypeScript)
+- **Google Gemini** (`gemini-3.6-flash`) — vision + text model for all three AI steps
+- **pdfjs-dist v4** — client-side PDF rendering with overlay highlights
+- **Tailwind CSS** — UI styling
+
+## Setup
+
+```bash
+npm install
+```
+
+Create a `.env.local` file:
+
+```
+GEMINI_API_KEY=your_key_here
+```
+
+Run locally:
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## How it works
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Three sequential API routes handle the processing pipeline:
 
-## Learn More
+| Route | Input | Output |
+|---|---|---|
+| `POST /api/extract-questions` | Question paper file | `Question[]` with id, number, text, maxMarks |
+| `POST /api/extract-answers` | Answer sheet + questions | `MappedAnswer[]` with bounding boxes per page |
+| `POST /api/grade` | Questions + mapped answers | Graded answers with score and feedback |
 
-To learn more about Next.js, take a look at the following resources:
+Results are stored in a module-level in-memory Map (keyed by UUID) to bypass browser storage limits, then passed to the results page via URL id.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Edge cases handled
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- Sub-questions (`11(a)`, `11(b)`) extracted as separate entries
+- Answers written out of order — matched by question number, not position
+- Multi-page answers — one bounding box region per page
+- Unanswered questions — explicitly marked, scored 0
+- Unmatched answers (can't be linked to a question) — shown separately
+- Image and PDF answer sheets both supported
