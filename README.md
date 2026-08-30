@@ -61,3 +61,12 @@ Results are stored in a module-level in-memory Map (keyed by UUID) to bypass bro
 - Unanswered questions — explicitly marked, scored 0
 - Unmatched answers (can't be linked to a question) — shown separately
 - Image and PDF answer sheets both supported
+
+## Assumptions & Limitations
+
+- **Handwriting quality** — bounding box accuracy depends on how legibly the student writes; very messy handwriting may produce loose or slightly misaligned highlights
+- **Question numbering** — assumes students write the question number before their answer; unnumbered answers are flagged as unmatched
+- **File size** — max 10 MB per file; very large scanned PDFs should be compressed before uploading
+- **In-memory storage** — results are held in server memory for the session; restarting the server clears them (sufficient for demo, not production)
+- **Single student** — designed for one answer sheet at a time; batch processing is not supported
+- **Language** — optimised for English; other languages may work but are untested
