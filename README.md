@@ -4,7 +4,7 @@ A web app that automatically extracts questions from an exam paper, locates and 
 
 Built as a hiring assignment for VedaAI.
 
-Live Demo: https://mapper-vedaai-git-main-smarth-maliks-projects.vercel.app/
+Live Demo: https://mapper-vedaai.vercel.app/
 
 ## What it does
 
